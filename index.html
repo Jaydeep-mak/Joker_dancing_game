@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Grand Magic Circus - Keep the Joker Happy!</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rajdhani:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-classic-dark">
+    <!-- Game Container -->
+    <div id="game-container">
+        <!-- Dramatic Red Curtains -->
+        <div id="curtain-left" class="curtain"></div>
+        <div id="curtain-right" class="curtain"></div>
+
+        <!-- Text overlay on curtains -->
+        <div id="gameover-text-overlay" class="screen hidden">
+            <h2 class="neon-yellow-glow" style="margin-bottom: 5px;">PERFORMANCE CONCLUDED</h2>
+            
+            <div class="curtain-stats">
+                <div class="c-stat">Joker's Mood: <span id="curtain-mood" class="neon-red-glow">😭 CRYING</span></div>
+                <div class="c-stat">Total Score: <span id="curtain-score" class="neon-purple-glow">0</span></div>
+                <div class="c-stat">Time Survived: <span id="curtain-time" class="neon-green-glow">00:00</span></div>
+            </div>
+
+            <div class="curtain-buttons">
+                <button id="btn-restart-curtain" class="menu-btn play-btn">🎭 PERFORM AGAIN</button>
+                <button id="btn-menu-curtain" class="menu-btn secondary-btn">🎪 CIRCUS EXIT</button>
+            </div>
+        </div>
+
+        <!-- Floating Sparkles (CSS Animated Background) -->
+        <div class="sparkles-bg"></div>
+
+        <!-- Realtime HUD (Visible during gameplay) -->
+        <div id="hud" class="hidden">
+            <div class="hud-item score-container">
+                <span class="hud-label">SCORE</span>
+                <span id="score-val" class="hud-value neon-purple-glow">0</span>
+            </div>
+            
+            <div class="hud-item happiness-container">
+                <span class="hud-label" id="mood-label">MOOD: 😊 HAPPY</span>
+                <div class="happiness-bar-track">
+                    <div id="happiness-bar-fill"></div>
+                </div>
+            </div>
+
+            <div class="hud-item combo-container">
+                <span class="hud-label">HAPPY STREAK</span>
+                <span id="combo-val" class="hud-value neon-green-glow">0</span>
+            </div>
+            
+            <div class="hud-item highscore-container">
+                <span class="hud-label">BEST SHOW</span>
+                <span id="hud-highscore-val" class="hud-value neon-yellow-glow">0</span>
+            </div>
+            <!-- Pause Button -->
+            <button id="btn-pause-hud" class="hud-action-btn">⏸</button>
+        </div>
+
+        <!-- Powerup HUD Indicator -->
+        <div id="powerup-bar-container" class="hidden">
+            <div id="powerup-label">MAGNET ACTIVE</div>
+            <div class="progress-track">
+                <div id="powerup-progress"></div>
+            </div>
+        </div>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="hidden">Score Copied!</div>
+
+        <!-- SCREEN OVERLAYS -->
+
+        <!-- 1. Start Menu -->
+        <div id="screen-start" class="screen">
+            <h1 class="game-title neon-green-glow">GRAND MAGIC<br><span class="highlight">CIRCUS</span></h1>
+            <p class="game-tagline">Catch props, dodge traps, & KEEP THE JOKER HAPPY!</p>
+            
+            <div class="daily-reward-box" id="daily-reward-container">
+                <div class="reward-title">🎁 Daily Mystery Gift 🎁</div>
+                <button id="btn-claim-daily" class="menu-btn secondary-btn">Claim Free Coins</button>
+                <div id="daily-status" class="status-msg">Unlock daily circus coins!</div>
+            </div>
+
+            <div class="menu-controls">
+                <div class="main-actions">
+                    <button id="btn-play" class="menu-btn play-btn neon-pulse">START PERFORMANCE</button>
+                    <div class="secondary-actions">
+                        <button id="btn-skins" class="menu-btn secondary-btn">🎭 Costumes</button>
+                        <button id="btn-achievements" class="menu-btn secondary-btn">🏆 Achievements</button>
+                    </div>
+                    <button id="btn-how" class="menu-btn secondary-btn info-btn">🎪 Performance Guide</button>
+                </div>
+            </div>
+
+            <!-- Footer & Sound controls -->
+            <div class="screen-footer">
+                <div class="sound-control-container">
+                    <button id="btn-toggle-sound" class="sound-btn">🔊 Sound: ON</button>
+                    <button id="btn-toggle-music" class="sound-btn">🎵 Music: ON</button>
+                </div>
+                <div class="coin-display">
+                    <span>🪙 Circus Coins:</span>
+                    <span id="start-coins-val">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Pause Menu Overlay -->
+        <div id="screen-pause" class="screen overlay hidden">
+            <div class="modal-box">
+                <h2 class="modal-title neon-purple-glow">PAUSED</h2>
+                <div class="modal-buttons">
+                    <button id="btn-resume" class="menu-btn play-btn">RESUME ACT</button>
+                    <button id="btn-restart-pause" class="menu-btn secondary-btn">RESTART SHOW</button>
+                    <button id="btn-menu-pause" class="menu-btn secondary-btn">CIRCUS EXIT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Game Over Screen -->
+        <div id="screen-game-over" class="screen overlay hidden">
+            <div class="modal-box">
+                <h2 class="modal-title neon-red-glow" id="game-over-title">SHOW CONCLUDED</h2>
+                <p id="game-over-taunt" class="joker-taunt">"The curtains close... The Joker bows."</p>
+                
+                <!-- Performance Rating Stars -->
+                <div class="rating-container">
+                    <div class="rating-stars" id="rating-stars-list">
+                        <span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span><span>⭐</span>
+                    </div>
+                    <div class="rating-title" id="rating-text-val">LEGENDARY PERFORMER</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Final Score</span>
+                        <span id="stat-score" class="stat-val neon-purple-glow">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Best Show</span>
+                        <span id="stat-highscore" class="stat-val neon-yellow-glow">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Show Duration</span>
+                        <span id="stat-time" class="stat-val">00:00</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Accuracy %</span>
+                        <span id="stat-accuracy" class="stat-val">0%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Props Caught</span>
+                        <span id="stat-caught" class="stat-val">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Coins Awarded</span>
+                        <span id="stat-coins" class="stat-val neon-green-glow">+0</span>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button id="btn-play-again" class="menu-btn play-btn">PLAY AGAIN</button>
+                    <button id="btn-share-score" class="menu-btn secondary-btn">SHARE PERFORMANCE</button>
+                    <button id="btn-menu-over" class="menu-btn secondary-btn">CIRCUS EXIT</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Skins & Themes Menu Modal -->
+        <div id="screen-skins" class="screen overlay hidden">
+            <div class="modal-box tall-modal">
+                <h2 class="modal-title neon-green-glow">JOKER COSTUMES</h2>
+                
+                <div class="coin-header">
+                    <span>Your Coins: 🪙 <span id="shop-coins-val">0</span></span>
+                </div>
+
+                <div class="shop-tabs">
+                    <button class="shop-tab-btn active" data-tab="skins">Joker Suits</button>
+                    <button class="shop-tab-btn" data-tab="themes">Circus Themes</button>
+                </div>
+
+                <!-- Basket Skins Tab content -->
+                <div id="shop-tab-skins" class="shop-tab-content">
+                    <div class="grid-list animate-fade-in" id="skins-grid-container">
+                        <!-- Costume cards will be dynamically injected here -->
+                    </div>
+                </div>
+
+                <!-- Themes Tab content -->
+                <div id="shop-tab-themes" class="shop-tab-content hidden">
+                    <div class="grid-list">
+                        <div class="shop-card theme-card active" data-theme="classic-dark">
+                            <h3>Classic Neon Tent</h3>
+                            <p>Deep purple hues and green spotlights.</p>
+                            <div class="color-preview">
+                                <span style="background: #11001c;"></span>
+                                <span style="background: #7b2cbf;"></span>
+                                <span style="background: #39ff14;"></span>
+                            </div>
+                            <button class="menu-btn secondary-btn select-theme-btn">EQUIP</button>
+                        </div>
+                        <div class="shop-card theme-card" data-theme="neon-acid">
+                            <h3>High Voltage Show</h3>
+                            <p>Electric cyan and acid yellow flashers.</p>
+                            <div class="color-preview">
+                                <span style="background: #050515;"></span>
+                                <span style="background: #00f0ff;"></span>
+                                <span style="background: #ccff00;"></span>
+                            </div>
+                            <button class="menu-btn secondary-btn select-theme-btn">EQUIP</button>
+                        </div>
+                        <div class="shop-card theme-card" data-theme="bloody-carnival">
+                            <h3>Grand Vintage Tent</h3>
+                            <p>Crimson stripes and golden glowing footlights.</p>
+                            <div class="color-preview">
+                                <span style="background: #150000;"></span>
+                                <span style="background: #d90429;"></span>
+                                <span style="background: #ffb703;"></span>
+                            </div>
+                            <button class="menu-btn secondary-btn select-theme-btn">EQUIP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button id="btn-close-skins" class="menu-btn secondary-btn close-btn">BACK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Achievements Modal -->
+        <div id="screen-achievements" class="screen overlay hidden">
+            <div class="modal-box tall-modal">
+                <h2 class="modal-title neon-purple-glow">ACHIEVEMENTS</h2>
+                
+                <div class="achievements-summary">
+                    <span>Acts Accomplished: <span id="achievements-unlocked-count">0</span> / <span id="achievements-total-count">6</span></span>
+                    <div class="progress-track"><div id="achievements-progress-bar"></div></div>
+                </div>
+
+                <div id="achievements-list" class="scroll-list">
+                    <!-- Achievements will be dynamically injected here -->
+                </div>
+
+                <div class="modal-buttons">
+                    <button id="btn-close-achievements" class="menu-btn secondary-btn close-btn">BACK</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 6. Instructions Modal -->
+        <div id="screen-instructions" class="screen overlay hidden">
+            <div class="modal-box tall-modal">
+                <h2 class="modal-title neon-green-glow">PERFORMANCE GUIDE</h2>
+                
+                <div class="scroll-list">
+                    <div class="instr-section">
+                        <h3>Core Goal: Keep the Joker Happy!</h3>
+                        <p>You control the Joker directly as he walks the stage. Catch falling objects in his top hat. Your health is the Joker's emotion: catching bad items makes him sad and sluggish, while positive catches make him dance and unlock score bonuses!</p>
+                        <p><strong>Controls (Desktop):</strong> Move mouse, use Arrow keys, or A / D keys to run left and right.</p>
+                        <p><strong>Controls (Mobile):</strong> Touch & drag or swipe left/right to move the Joker.</p>
+                    </div>
+
+                    <div class="instr-section">
+                        <h3>Catch these Wonderful Circus Props (+Happiness):</h3>
+                        <div class="item-legend-grid">
+                            <div class="legend-item"><span class="emoji">🎈</span> <strong>Balloons</strong> (+10 pts, +4 Happy)</div>
+                            <div class="legend-item"><span class="emoji">🍿</span> <strong>Popcorn</strong> (+15 pts, +5 Happy)</div>
+                            <div class="legend-item"><span class="emoji">🎪</span> <strong>Tickets</strong> (+20 pts, +6 Happy)</div>
+                            <div class="legend-item"><span class="emoji">🪄</span> <strong>Magic Wands</strong> (+30 pts, +8 Happy)</div>
+                        </div>
+                    </div>
+
+                    <div class="instr-section">
+                        <h3>AVOID THESE (Makes the Joker Sad/Worried!):</h3>
+                        <div class="item-legend-grid">
+                            <div class="legend-item"><span class="emoji">🍅</span> <strong>Rotten Tomato</strong> (-5 pts, -15 Happy)</div>
+                            <div class="legend-item"><span class="emoji">💣</span> <strong>Bombs</strong> (Explosion! -25 Happy & Shake)</div>
+                            <div class="legend-item"><span class="emoji">🕷️</span> <strong>Spiders</strong> (Spans fright! -15 Happy)</div>
+                            <div class="legend-item"><span class="emoji">🪓</span> <strong>Axes</strong> (Trips Joker! -20 Happy & Slows)</div>
+                        </div>
+                    </div>
+
+                    <div class="instr-section">
+                        <h3>CIRCUS POWER-UPS:</h3>
+                        <div class="item-legend-grid">
+                            <div class="legend-item"><span class="emoji">🛡️</span> <strong>Aegis Shield</strong> (Blocks the next obstacle)</div>
+                            <div class="legend-item"><span class="emoji">🧲</span> <strong>Props Magnet</strong> (Attracts good items)</div>
+                            <div class="legend-item"><span class="emoji">⌛</span> <strong>Time Dilator</strong> (Slows falling obstacles)</div>
+                            <div class="legend-item"><span class="emoji">🌟</span> <strong>Circus Star</strong> (Double Score & Happiness!)</div>
+                        </div>
+                    </div>
+
+                    <div class="instr-section">
+                        <h3>Joker Mood States:</h3>
+                        <ul>
+                            <li>😊 <strong>Happy</strong> (Starting state. Moves at normal pace)</li>
+                            <li>😁 <strong>Very Happy</strong> (Confetti, small movements boost)</li>
+                            <li>🤩 <strong>Super Excited</strong> (Backflips, double combo multiplier active!)</li>
+                            <li>😐 <strong>Worried</strong> (No dance, slightly slower)</li>
+                            <li>😟 <strong>Sad</strong> (Shoulders drop, moves sluggishly)</li>
+                            <li>😭 <strong>Crying</strong> (Sits and cries, screen turns dark, tears fly!)</li>
+                            <li>💀 <strong>Show Failed</strong> (Joker collapses, curtains close)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="modal-buttons">
+                    <button id="btn-close-instructions" class="menu-btn secondary-btn close-btn">ON WITH THE SHOW!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- The main HTML5 canvas for the gameplay -->
+        <canvas id="game-canvas" class="hidden"></canvas>
+    </div>
+
+    <!-- Main Game Script -->
+    <script src="script.js"></script>
+</body>
+</html>
