@@ -68,7 +68,9 @@ body.theme-bloody-carnival {
 }
 
 body {
-    background-color: var(--bg-color);
+    background: 
+        radial-gradient(circle at center, transparent 20%, rgba(0, 0, 0, 0.85) 90%),
+        repeating-conic-gradient(from 0deg at 50% -10%, #1a0832 0deg 15deg, #0d021f 15deg 30deg);
     color: var(--text-color);
     font-family: var(--font-body);
     overflow: hidden;
@@ -77,7 +79,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    transition: background-color 0.5s ease;
+    position: relative;
 }
 
 /* Red Circus Curtains */
@@ -1103,4 +1105,178 @@ body {
     border-radius: 8px;
     cursor: pointer;
     font-weight: 700;
+}
+
+/* Proper Animated Circus Tent Background */
+.circus-tent-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0; /* Behind everything */
+    pointer-events: none;
+    background: radial-gradient(circle at center, #1d072e 0%, #06000c 100%);
+    overflow: hidden;
+}
+
+/* Twinkling Fairy Lights String */
+.fairy-lights {
+    position: absolute;
+    top: 110px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background-image: radial-gradient(circle, #ffd166 2px, transparent 3px);
+    background-size: 25px 25px;
+    animation: twinkle 1.2s infinite alternate;
+    z-index: 3;
+    opacity: 0.8;
+}
+
+@keyframes twinkle {
+    0% { opacity: 0.4; }
+    100% { opacity: 1; }
+}
+
+/* Pivoting Spotlight Beams */
+.spotlight {
+    position: absolute;
+    top: -50px;
+    width: 140px;
+    height: 120%;
+    background: linear-gradient(to bottom, rgba(255, 235, 120, 0.16), rgba(255, 235, 120, 0.02) 65%, transparent);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    transform-origin: top center;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.spotlight-left {
+    left: 15%;
+    animation: sweep-left 8s ease-in-out infinite alternate;
+}
+
+.spotlight-right {
+    right: 15%;
+    animation: sweep-right 8s ease-in-out infinite alternate;
+}
+
+@keyframes sweep-left {
+    0% { transform: rotate(-22deg); }
+    100% { transform: rotate(18deg); }
+}
+
+@keyframes sweep-right {
+    0% { transform: rotate(22deg); }
+    100% { transform: rotate(-18deg); }
+}
+
+/* Glowing Stage Floor Ring */
+.arena-ring {
+    position: absolute;
+    bottom: -110px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 950px;
+    height: 220px;
+    background: radial-gradient(ellipse at center, rgba(144, 12, 63, 0.3) 0%, transparent 70%);
+    border: 7px solid #ffd166;
+    border-radius: 50%;
+    box-shadow: 0 0 25px rgba(255, 209, 102, 0.45), inset 0 0 25px rgba(255, 209, 102, 0.45);
+    z-index: 1;
+}
+
+/* Layered Top Canopy Valance (Curved Stripes) */
+.tent-canopy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 125px;
+    background-image: 
+        repeating-linear-gradient(90deg, #d90429 0px, #d90429 45px, #ffd166 45px, #ffd166 90px);
+    clip-path: ellipse(55% 100% at 50% 0%); /* Curved drape valance shape */
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+    z-index: 2;
+    border-bottom: 4px solid #b3001e;
+}
+
+/* Folded Side Drapery Theater Curtains */
+.tent-drape {
+    position: absolute;
+    top: 0;
+    width: 220px;
+    height: 100%;
+    background: linear-gradient(to bottom, #d90429 50%, #7d0020 100%);
+    z-index: 2;
+    box-shadow: 0 0 35px rgba(0,0,0,0.75);
+}
+
+.drape-left {
+    left: 0;
+    clip-path: polygon(0% 0%, 100% 0%, 55% 100%, 0% 100%);
+    border-right: 6px double #ffd166;
+}
+
+.drape-right {
+    right: 0;
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 45% 100%);
+    border-left: 6px double #ffd166;
+}
+
+/* Drifting Side Circus Sprites */
+.circus-decorations {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 3; /* Above side curtains drapes */
+}
+
+.decor {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.75;
+    filter: drop-shadow(0 0 8px rgba(0,0,0,0.6));
+}
+
+.balloon-1 {
+    left: 17%;
+    bottom: 12%;
+    animation: float-slow 5s ease-in-out infinite alternate;
+}
+
+.balloon-2 {
+    right: 17%;
+    top: 15%;
+    animation: float-slow 6.5s ease-in-out infinite alternate-reverse 0.5s;
+}
+
+.ticket-decor {
+    left: 18%;
+    top: 20%;
+    font-size: 2.5rem;
+    transform: rotate(-15deg);
+    animation: sway 4.5s ease-in-out infinite alternate;
+}
+
+.clown-decor {
+    right: 18%;
+    bottom: 15%;
+    font-size: 3.4rem;
+    transform: rotate(10deg);
+    animation: sway 5.5s ease-in-out infinite alternate 1s;
+}
+
+@keyframes float-slow {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-22px); }
+}
+
+@keyframes sway {
+    0% { transform: rotate(-8deg) scale(0.96); }
+    100% { transform: rotate(8deg) scale(1.04); }
 }
