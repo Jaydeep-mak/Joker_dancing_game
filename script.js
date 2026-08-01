@@ -2063,6 +2063,8 @@ class CarnivalGame {
 
         let leftShoeY = pedY - 8;
         let rightShoeY = pedY - 8;
+        let leftShoeX = jX - 18 + danceStep;
+        let rightShoeX = jX + 3 + danceStep;
 
         if (this.state === 'concluding') {
             // Embarrassed blushing shrug
@@ -2074,66 +2076,148 @@ class CarnivalGame {
             armRightY = jY - 12 + bob + 16;
             leftShoeY += bob;
             rightShoeY += bob;
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
         } else if (mood.id === 7) {
-            // Failed: sitting slumped flat on pedestal
-            bob = 0;
-            armLeftX = jX - 28;
-            armLeftY = drawPedY + 10;
-            armRightX = jX + 28;
-            armRightY = drawPedY + 10;
-        } else if (this.emotion > 60) {
-            // Happy mood: Hoodie dance!
-            // Bobbing speed & height scale up as he gets happier
-            const speedScale = mood.id === 3 ? 0.022 : (mood.id === 2 ? 0.016 : 0.010);
-            const bounceHeight = mood.id === 3 ? 12 : (mood.id === 2 ? 8 : 4);
+            // State 7: FAILED - Slumped dead flat on the floor pedestal with a tiny foot twitch
+            bob = 14; // slouched down low
+            armLeftX = jX - 30;
+            armLeftY = drawPedY + 6;
+            armRightX = jX + 30;
+            armRightY = drawPedY + 6;
             
-            bob = Math.sin(time * speedScale) * bounceHeight;
-            headXOffset = Math.sin(time * speedScale * 0.5) * 8; // head sways left/right
-            danceStep = Math.sin(time * speedScale * 0.5) * 6; // body slides left/right
+            const twitch = Math.random() > 0.97 ? Math.sin(time * 0.08) * 3 : 0;
+            leftShoeY = drawPedY - 7;
+            rightShoeY = drawPedY - 7 + twitch;
+        } else if (mood.id === 3) {
+            // State 3: SUPER_EXCITED - Hyperactive Jazz Hands & Spin Dance
+            bob = Math.sin(time * 0.022) * 12;
+            headXOffset = Math.sin(time * 0.03) * 8;
+            danceStep = Math.sin(time * 0.012) * 10;
             
-            // Hoodie strings/collar grab arms pose
-            armLeftX = jX - 22 + danceStep + headXOffset;
-            armLeftY = jY - 4 + bob;
-            armRightX = jX + 22 + danceStep + headXOffset;
-            armRightY = jY - 4 + bob;
+            // Arms waving high and wiggling rapidly above head
+            armLeftX = jX - 32 + danceStep + Math.sin(time * 0.035) * 12;
+            armLeftY = jY - 20 + bob + Math.cos(time * 0.035) * 12;
+            armRightX = jX + 32 + danceStep + Math.cos(time * 0.035) * 12;
+            armRightY = jY - 20 + bob + Math.sin(time * 0.035) * 12;
+            
+            // Alternating hopping shoes
+            const hopLeft = Math.max(0, Math.sin(time * 0.018) * 10);
+            const hopRight = Math.max(0, Math.cos(time * 0.018) * 10);
+            leftShoeY = pedY - 8 - hopLeft;
+            rightShoeY = pedY - 8 - hopRight;
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
+        } else if (mood.id === 2) {
+            // State 2: VERY_HAPPY - Disco Fever Point Dance (travolta style)
+            bob = Math.sin(time * 0.014) * 6;
+            danceStep = Math.sin(time * 0.007) * 14;
+            headXOffset = -danceStep * 0.25;
+            
+            // Alternating arm points
+            const pointCycle = Math.sin(time * 0.006) > 0;
+            if (pointCycle) {
+                // Right arm points up-right, left arm points down-left
+                armLeftX = jX - 26 + danceStep;
+                armLeftY = jY + 45 + bob;
+                armRightX = jX + 34 + danceStep;
+                armRightY = jY - 12 + bob;
+            } else {
+                // Left arm points up-left, right arm points down-right
+                armLeftX = jX - 34 + danceStep;
+                armLeftY = jY - 12 + bob;
+                armRightX = jX + 26 + danceStep;
+                armRightY = jY + 45 + bob;
+            }
+            leftShoeY += bob;
+            rightShoeY += bob;
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
+        } else if (mood.id === 1) {
+            // State 1: HAPPY - Hip Swing / Wiggle Dance
+            bob = Math.sin(time * 0.01) * 4;
+            danceStep = Math.sin(time * 0.014) * 8;
+            headXOffset = Math.sin(time * 0.006) * 4;
+            
+            // Arms swing rhythmically left and right together
+            const swingX = Math.sin(time * 0.014) * 14;
+            armLeftX = jX - 24 + danceStep + swingX;
+            armLeftY = jY + 34 + bob;
+            armRightX = jX + 24 + danceStep + swingX;
+            armRightY = jY + 34 + bob;
             
             leftShoeY += bob;
             rightShoeY += bob;
-        } else {
-            // Angry/Upset mood: tantrum stomping steps!
-            // Stomping speed increases as he gets angrier/sadder
-            const speedScale = mood.id === 6 ? 0.032 : (mood.id === 5 ? 0.024 : 0.016);
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
+        } else if (mood.id === 4) {
+            // State 4: WORRIED - Nervous Knee Knocking & Shiver
+            bob = Math.sin(time * 0.045) * 2;
+            headXOffset = Math.sin(time * 0.055) * 1.5;
+            danceStep = 0; // stands centered
             
-            bob = Math.sin(time * speedScale) * 3;
-            headXOffset = Math.sin(time * speedScale * 2.0) * 5; // rapid head shaking
-            
-            // Fists shaking at chest level
-            const shake = Math.sin(time * 0.05) * 4;
-            armLeftX = jX - 16 + shake + danceStep;
+            // Arms shiver closely around the belly
+            armLeftX = jX - 14 + Math.sin(time * 0.06) * 3;
             armLeftY = jY + 28 + bob;
-            armRightX = jX + 16 - shake + danceStep;
+            armRightX = jX + 14 + Math.cos(time * 0.06) * 3;
             armRightY = jY + 28 + bob;
             
-            // Alternate leg lifting high
-            const liftLeft = Math.max(0, Math.sin(time * speedScale) * 14);
-            const liftRight = Math.max(0, Math.sin(time * speedScale + Math.PI) * 14);
-            leftShoeY = pedY - 8 - liftLeft;
-            rightShoeY = pedY - 8 - liftRight;
+            // Knees knock together and apart rapidly
+            const knock = Math.max(-2, Math.sin(time * 0.045) * 6);
+            leftShoeX = jX - 18 + knock;
+            rightShoeX = jX + 3 - knock;
+            leftShoeY += bob;
+            rightShoeY += bob;
+        } else if (mood.id === 5) {
+            // State 5: SAD - Heavy Slouch / Facepalm Tear-Wipe
+            bob = 7 + Math.sin(time * 0.004) * 7; // slouched posture and slow breathing
+            danceStep = Math.sin(time * 0.0025) * 3;
+            headXOffset = Math.sin(time * 0.004) * 2;
+            
+            // Left hand covers face (wipes eyes), right hand hangs limp
+            armLeftX = jX + danceStep + headXOffset - 6;
+            armLeftY = jY - 12 + bob + 6 + Math.sin(time * 0.005) * 2.5;
+            armRightX = jX + 18 + danceStep;
+            armRightY = jY + 54 + bob;
+            
+            leftShoeY += bob * 0.4;
+            rightShoeY += bob * 0.4;
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
+        } else if (mood.id === 6) {
+            // State 6: CRYING - Childish Tantrum Stomping & Fit
+            bob = Math.sin(time * 0.03) * 3;
+            headXOffset = Math.sin(time * 0.045) * 5; // rapid head shaking
+            danceStep = Math.sin(time * 0.01) * 2;
+            
+            // Arms flail up and down in absolute despair
+            armLeftX = jX - 26 + Math.sin(time * 0.025) * 5;
+            armLeftY = jY + bob + Math.sin(time * 0.035) * 14;
+            armRightX = jX + 26 + Math.cos(time * 0.025) * 5;
+            armRightY = jY + bob + Math.cos(time * 0.035) * 14;
+            
+            // Rapid feet stomping
+            const stompLeft = Math.max(0, Math.sin(time * 0.035) * 10);
+            const stompRight = Math.max(0, Math.sin(time * 0.035 + Math.PI) * 10);
+            leftShoeY = pedY - 8 - stompLeft;
+            rightShoeY = pedY - 8 - stompRight;
+            leftShoeX = jX - 18 + danceStep;
+            rightShoeX = jX + 3 + danceStep;
         }
 
         // 1. Draw Legs / Shoes on pedestal
         this.ctx.fillStyle = '#b5838d';
-        if (mood.id !== 6 && mood.id !== 7) {
+        if (mood.id !== 7) {
             // Left shoe
             this.ctx.beginPath();
-            this.ctx.roundRect(jX - 18 + danceStep, leftShoeY, 15, 10, 4);
+            this.ctx.roundRect(leftShoeX, leftShoeY, 15, 10, 4);
             this.ctx.fill();
             // Right shoe
             this.ctx.beginPath();
-            this.ctx.roundRect(jX + 3 + danceStep, rightShoeY, 15, 10, 4);
+            this.ctx.roundRect(rightShoeX, rightShoeY, 15, 10, 4);
             this.ctx.fill();
         } else {
-            // Sitting flat on the floor pedestal (crying/failed)
+            // Sitting flat on the floor pedestal (failed)
             this.ctx.beginPath();
             this.ctx.roundRect(jX - 28, drawPedY - 7, 16, 9, 3);
             this.ctx.roundRect(jX + 12, drawPedY - 7, 16, 9, 3);
