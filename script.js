@@ -1618,6 +1618,10 @@ class CarnivalGame {
     update(dt) {
         this.updateDifficultySpeed(dt);
 
+        // Passive mood decay over time (scaled with speed/difficulty multiplier)
+        const decayPerSecond = 1.2 * this.speedMultiplier;
+        this.adjustJokerHappiness(-(decayPerSecond * dt) / 1000);
+
         // Powerup timers
         if (this.powerupActive) {
             this.powerupDuration -= dt;
