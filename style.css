@@ -1036,75 +1036,9 @@ body {
     text-shadow: var(--glow-warn);
 }
 
-/* Curtains text overlay */
-#gameover-text-overlay {
-    z-index: 99999 !important; /* Above curtains and all screen overlays! */
-    pointer-events: auto !important; /* Capture button clicks */
-    color: #ffffff; /* White font color */
-    background-color: transparent !important;
-    animation: curtain-modal-enter 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-}
-
-@keyframes curtain-modal-enter {
-    0% {
-        opacity: 0;
-        transform: scale(0.85) translateY(15px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-    }
-}
-
-#gameover-text-overlay h2 {
-    font-family: var(--font-title);
-    font-size: 3.2rem;
-    letter-spacing: 2px;
-}
-
-.curtain-stats {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin: 10px 0;
-    background: rgba(18, 10, 28, 0.85);
-    padding: 15px 30px;
-    border-radius: 12px;
-    border: 2px solid var(--primary-color);
-    box-shadow: 0 0 15px rgba(123, 44, 191, 0.4);
-    min-width: 320px;
-}
-
-.c-stat {
-    font-family: var(--font-stats);
-    font-size: 1.25rem;
-    color: #ffffff;
-    text-transform: uppercase;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    letter-spacing: 1px;
-}
-
-.c-stat span {
-    font-weight: 700;
-    margin-left: 25px;
-}
-
-.curtain-buttons {
-    display: flex;
-    gap: 15px;
-    width: 100%;
-    justify-content: center;
-    margin-top: 10px;
-}
-
-.curtain-buttons .menu-btn {
-    padding: 12px 24px;
-    font-size: 1.1rem;
-    border-radius: 8px;
-    cursor: pointer;
-    font-weight: 700;
+/* Game Over Modal Screen z-index above curtains */
+#screen-game-over {
+    z-index: 99999 !important; /* Position above curtains */
 }
 
 /* Proper Animated Circus Tent Background */

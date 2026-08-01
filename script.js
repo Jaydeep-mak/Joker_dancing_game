@@ -69,9 +69,9 @@ const OBJECT_TYPES = {
 // Custom Joker Costumes (Skins)
 const JOKER_SKINS = [
     { id: 'classic', name: 'Standard Joker', desc: 'The classic purple & green clown attire.', cost: 0, mult: 1.0, primary: '#7b2cbf', secondary: '#39ff14' },
-    { id: 'neon', name: 'Neon Harlequin', desc: 'Flashing neon blue suit with sharp teeth patterns.', cost: 300, mult: 1.2, primary: '#00f0ff', secondary: '#ff007f' },
-    { id: 'golden', name: 'Golden Jester', desc: 'Circus royalty suit woven with pure gold.', cost: 600, mult: 1.5, primary: '#ffd166', secondary: '#ffb703' },
-    { id: 'dark', name: 'Chaos Ringmaster', desc: 'A gothic red & black tailcoat costume.', cost: 1200, mult: 2.0, primary: '#d90429', secondary: '#150000' }
+    { id: 'neon', name: 'Neon Harlequin', desc: 'Flashing neon blue suit with sharp teeth patterns.', cost: 0, mult: 1.2, primary: '#00f0ff', secondary: '#ff007f' },
+    { id: 'golden', name: 'Golden Jester', desc: 'Circus royalty suit woven with pure gold.', cost: 0, mult: 1.5, primary: '#ffd166', secondary: '#ffb703' },
+    { id: 'dark', name: 'Chaos Ringmaster', desc: 'A gothic red & black tailcoat costume.', cost: 0, mult: 2.0, primary: '#d90429', secondary: '#150000' }
 ];
 
 // Achievements
@@ -328,6 +328,35 @@ class SoundManager {
         
         osc.start(now);
         osc.stop(now + 1.3);
+    }
+
+    playGameOver() {
+        this.init();
+        if (!this.enabled || !this.ctx) return;
+        
+        const now = this.ctx.currentTime;
+        
+        // Play a descending dramatic game-over tone
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.5);
+        osc.frequency.linearRampToValueAtTime(75, now + 1.0);
+        
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        
+        osc.start(now);
+        osc.stop(now + 1.2);
+        
+        // Also play the sad violin sound slightly after
+        setTimeout(() => {
+            this.playSadViolin();
+        }, 300);
     }
 }
 
@@ -768,7 +797,10 @@ class CarnivalGame {
             this.totalCoins = parseInt(localStorage.getItem('joker_total_coins_happy') || '0', 10);
             
             const savedSkins = localStorage.getItem('joker_unlocked_skins_happy');
-            if (savedSkins) this.unlockedSkins = JSON.parse(savedSkins);
+            if (savedSkins) {
+                const parsed = JSON.parse(savedSkins);
+                if (Array.isArray(parsed)) this.unlockedSkins = parsed;
+            }
             
             const activeSkin = localStorage.getItem('joker_active_skin_happy');
             if (activeSkin && this.unlockedSkins.includes(activeSkin)) this.activeSkin = activeSkin;
@@ -780,7 +812,10 @@ class CarnivalGame {
             }
 
             const savedAchievements = localStorage.getItem('joker_unlocked_achievements_happy');
-            if (savedAchievements) this.unlockedAchievements = JSON.parse(savedAchievements);
+            if (savedAchievements) {
+                const parsed = JSON.parse(savedAchievements);
+                if (Array.isArray(parsed)) this.unlockedAchievements = parsed;
+            }
 
             // Audio config
             const soundState = localStorage.getItem('joker_sound_enabled_happy');
@@ -788,7 +823,7 @@ class CarnivalGame {
             const musicState = localStorage.getItem('joker_music_enabled_happy');
             if (musicState !== null) this.sound.toggleMusic(musicState === 'true');
         } catch (e) {
-            console.error(e);
+            console.error("Error loading local storage:", e);
         }
     }
 
@@ -1014,26 +1049,10 @@ class CarnivalGame {
             this.startGame();
         });
 
-        document.getElementById('btn-menu-over').addEventListener('click', () => {
+        document.getElementById('btn-home-over').addEventListener('click', () => {
             this.sound.playClick();
             document.getElementById('game-container').classList.remove('curtains-closed');
             this.closeScreenOverlay('screen-game-over');
-            this.quitToMainMenu();
-        });
-
-        document.getElementById('btn-share-score').addEventListener('click', () => {
-            this.sound.playClick();
-            this.shareScore();
-        });
-
-        // Curtain Game Over Buttons
-        document.getElementById('btn-restart-curtain').addEventListener('click', () => {
-            this.sound.playClick();
-            this.startGame();
-        });
-
-        document.getElementById('btn-menu-curtain').addEventListener('click', () => {
-            this.sound.playClick();
             this.quitToMainMenu();
         });
 
@@ -1327,7 +1346,6 @@ class CarnivalGame {
         this.closeScreenOverlay('screen-start');
         this.closeScreenOverlay('screen-game-over');
         this.closeScreenOverlay('screen-pause');
-        this.closeScreenOverlay('gameover-text-overlay');
         
         this.updateHUDHappiness();
         document.getElementById('score-val').textContent = '0';
@@ -1357,8 +1375,6 @@ class CarnivalGame {
         document.getElementById('hud').classList.add('hidden');
         document.getElementById('powerup-bar-container').classList.add('hidden');
         this.showScreenOverlay('screen-start');
-        this.closeScreenOverlay('gameover-text-overlay');
-        
         this.objects.forEach(obj => objectPool.recycle(obj));
         this.objects = [];
         this.floatingTexts = [];
@@ -1376,126 +1392,126 @@ class CarnivalGame {
         this.sound.playGameOver();
         if (this.sound.musicSeq) this.sound.musicSeq.stop();
 
-        // Close curtains on failed show
-        document.getElementById('game-container').classList.add('curtains-closed');
-
-        const currentSkin = JOKER_SKINS.find(s => s.id === this.activeSkin) || JOKER_SKINS[0];
-        const coinFormula = Math.round((this.score * 0.12 + this.stats.positiveCaught * 1.5) * currentSkin.mult);
-        this.totalCoins += coinFormula;
-        
-        let isNewHigh = false;
-        if (this.score > this.highScore) {
-            this.highScore = this.score;
-            isNewHigh = true;
-        }
-
-        this.saveLocalStorage();
-        this.updateDOM();
-
-        // Concluded Stats
-        document.getElementById('stat-score').textContent = this.score;
-        document.getElementById('stat-highscore').textContent = this.highScore;
-        
-        const finalTime = Math.floor((performance.now() - this.stats.timeStarted) / 1000);
-        const mins = Math.floor(finalTime / 60).toString().padStart(2, '0');
-        const secs = (finalTime % 60).toString().padStart(2, '0');
-        document.getElementById('stat-time').textContent = `${mins}:${secs}`;
-        
-        const accuracy = this.stats.positiveSpawned > 0 
-            ? Math.round((this.stats.positiveCaught / this.stats.positiveSpawned) * 100) 
-            : 0;
-        document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
-        document.getElementById('stat-caught').textContent = this.stats.positiveCaught;
-        document.getElementById('stat-coins').textContent = `+🪙 ${coinFormula}`;
-
-        const highscoreCardVal = document.getElementById('stat-highscore');
-        if (isNewHigh) {
-            highscoreCardVal.classList.add('neon-green-glow');
-            highscoreCardVal.innerHTML = `${this.highScore} <span style="font-size: 0.8rem; color:#39ff14;">NEW!</span>`;
-        } else {
-            highscoreCardVal.classList.remove('neon-green-glow');
-            highscoreCardVal.textContent = this.highScore;
-        }
-
-        // Show Concluded Rating Stars and title
-        this.concludePerformanceRating(accuracy, finalTime);
-
-        // Populate new curtains stats overlay safely
         try {
-            const moodState = this.getMoodState();
-            const curtainMood = document.getElementById('curtain-mood');
-            if (curtainMood && moodState) {
-                curtainMood.textContent = moodState.label.replace('MOOD: ', '');
-                curtainMood.style.color = moodState.color;
+            const currentSkin = JOKER_SKINS.find(s => s.id === this.activeSkin) || JOKER_SKINS[0];
+            const coinFormula = Math.round((this.score * 0.12 + this.stats.positiveCaught * 1.5) * currentSkin.mult);
+            this.totalCoins += coinFormula;
+            
+            let isNewHigh = false;
+            if (this.score > this.highScore) {
+                this.highScore = this.score;
+                isNewHigh = true;
+            }
+
+            this.saveLocalStorage();
+            this.updateDOM();
+
+            // Concluded Stats safely
+            const statScore = document.getElementById('stat-score');
+            if (statScore) statScore.textContent = this.score;
+            
+            const statHigh = document.getElementById('stat-highscore');
+            if (statHigh) {
+                if (isNewHigh) {
+                    statHigh.classList.add('neon-green-glow');
+                    statHigh.innerHTML = `${this.highScore} <span style="font-size: 0.8rem; color:#39ff14;">NEW!</span>`;
+                } else {
+                    statHigh.classList.remove('neon-green-glow');
+                    statHigh.textContent = this.highScore;
+                }
             }
             
-            const curtainScore = document.getElementById('curtain-score');
-            if (curtainScore) {
-                curtainScore.textContent = this.score;
-            }
+            const finalTime = Math.floor((performance.now() - this.stats.timeStarted) / 1000);
+            const mins = Math.floor(finalTime / 60).toString().padStart(2, '0');
+            const secs = (finalTime % 60).toString().padStart(2, '0');
+            const statTime = document.getElementById('stat-time');
+            if (statTime) statTime.textContent = `${mins}:${secs}`;
             
-            const curtainTime = document.getElementById('curtain-time');
-            if (curtainTime) {
-                curtainTime.textContent = `${mins}:${secs}`;
-            }
+            const accuracy = this.stats.positiveSpawned > 0 
+                ? Math.round((this.stats.positiveCaught / this.stats.positiveSpawned) * 100) 
+                : 0;
+            const statAcc = document.getElementById('stat-accuracy');
+            if (statAcc) statAcc.textContent = `${accuracy}%`;
+            
+            const statCaught = document.getElementById('stat-caught');
+            if (statCaught) statCaught.textContent = this.stats.positiveCaught;
+            
+            const statCoins = document.getElementById('stat-coins');
+            if (statCoins) statCoins.textContent = `+🪙 ${coinFormula}`;
+
+            // Show Concluded Rating Stars and title
+            this.concludePerformanceRating(accuracy, finalTime);
         } catch (err) {
-            console.error("Error setting curtain stats:", err);
+            console.error("Error setting game over stats:", err);
         }
 
         // Hide HUD
-        document.getElementById('hud').classList.add('hidden');
-        document.getElementById('powerup-bar-container').classList.add('hidden');
+        try {
+            const hudEl = document.getElementById('hud');
+            if (hudEl) hudEl.classList.add('hidden');
+            const pbEl = document.getElementById('powerup-bar-container');
+            if (pbEl) pbEl.classList.add('hidden');
+        } catch (err) {
+            console.error("Error hiding HUD on game over:", err);
+        }
         
-        // Wait 1.2s for curtains to close before displaying text overlay on curtains
-        setTimeout(() => {
-            this.showScreenOverlay('gameover-text-overlay');
-        }, 1200);
+        // Show game over modal screen directly (instant, no curtains)!
+        this.showScreenOverlay('screen-game-over');
     }
 
     concludePerformanceRating(accuracy, time) {
-        // Star calculation formula based on performance
-        const finalPerformanceVal = (this.score * 0.45) + (this.stats.longestHappyCombo * 12) + (accuracy * 2);
-        let starsCount = 1;
-        let ratingTitle = 'THE AUDIENCE BOOED... 🍅';
-        let taunt = '"Aw... Let\'s wipe away the tears and try again!"';
+        try {
+            // Star calculation formula based on performance
+            const finalPerformanceVal = (this.score * 0.45) + (this.stats.longestHappyCombo * 12) + (accuracy * 2);
+            let starsCount = 1;
+            let ratingTitle = 'THE AUDIENCE BOOED... 🍅';
+            let taunt = '"Aw... Let\'s wipe away the tears and try again!"';
 
-        if (finalPerformanceVal >= 800) {
-            starsCount = 5;
-            ratingTitle = '⭐ LEGENDARY PERFORMER! ⭐';
-            taunt = '"Sensational show! The audience is throwing golden bouquets!"';
-        } else if (finalPerformanceVal >= 500) {
-            starsCount = 4;
-            ratingTitle = '🌟 AMAZING SHOW! 🌟';
-            taunt = '"Brilliant acts! A standing ovation from the crowd!"';
-        } else if (finalPerformanceVal >= 300) {
-            starsCount = 3;
-            ratingTitle = '🎪 GREAT PERFORMANCE! 🎪';
-            taunt = '"Well done! The circus tent was full of laughs and cheers!"';
-        } else if (finalPerformanceVal >= 120) {
-            starsCount = 2;
-            ratingTitle = '🤹 GOOD ATTEMPT 🤹';
-            taunt = '"Decent try, but the Joker had a few slips on stage."';
-        }
-
-        // Generate stars DOM list
-        const starsContainer = document.getElementById('rating-stars-list');
-        starsContainer.innerHTML = '';
-        for (let i = 1; i <= 5; i++) {
-            const span = document.createElement('span');
-            span.textContent = '⭐';
-            if (i <= starsCount) {
-                span.className = 'lit';
-                span.style.animationDelay = `${i * 0.15}s`;
+            if (finalPerformanceVal >= 800) {
+                starsCount = 5;
+                ratingTitle = '⭐ LEGENDARY PERFORMER! ⭐';
+                taunt = '"Sensational show! The audience is throwing golden bouquets!"';
+            } else if (finalPerformanceVal >= 500) {
+                starsCount = 4;
+                ratingTitle = '🌟 AMAZING SHOW! 🌟';
+                taunt = '"Brilliant acts! A standing ovation from the crowd!"';
+            } else if (finalPerformanceVal >= 300) {
+                starsCount = 3;
+                ratingTitle = '🎪 GREAT PERFORMANCE! 🎪';
+                taunt = '"Well done! The circus tent was full of laughs and cheers!"';
+            } else if (finalPerformanceVal >= 120) {
+                starsCount = 2;
+                ratingTitle = '🤹 GOOD ATTEMPT 🤹';
+                taunt = '"Decent try, but the Joker had a few slips on stage."';
             }
-            starsContainer.appendChild(span);
+
+            // Generate stars DOM list
+            const starsContainer = document.getElementById('rating-stars-list');
+            if (starsContainer) {
+                starsContainer.innerHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    const span = document.createElement('span');
+                    span.textContent = '⭐';
+                    if (i <= starsCount) {
+                        span.className = 'lit';
+                        span.style.animationDelay = `${i * 0.15}s`;
+                    }
+                    starsContainer.appendChild(span);
+                }
+            }
+
+            const ratingTxt = document.getElementById('rating-text-val');
+            if (ratingTxt) ratingTxt.textContent = ratingTitle;
+            
+            const tauntTxt = document.getElementById('game-over-taunt');
+            if (tauntTxt) tauntTxt.textContent = taunt;
+
+            // Perform achievements checking
+            this.checkAchievements('score');
+            this.checkAchievements('time', time);
+        } catch (err) {
+            console.error("Error building performance rating stars:", err);
         }
-
-        document.getElementById('rating-text-val').textContent = ratingTitle;
-        document.getElementById('game-over-taunt').textContent = taunt;
-
-        // Perform achievements checking
-        this.checkAchievements('score');
-        this.checkAchievements('time', time);
     }
 
     shareScore() {
@@ -1841,9 +1857,6 @@ class CarnivalGame {
         this.state = 'concluding';
         this.concludeTimer = 2200; // 2.2s blushing/embarrassment animation
         this.sound.playFrighten(); // Emphasized shock sound
-        
-        // Slide curtains closed early
-        document.getElementById('game-container').classList.add('curtains-closed');
         
         // Clear falling objects
         this.objects.forEach(obj => objectPool.recycle(obj));
