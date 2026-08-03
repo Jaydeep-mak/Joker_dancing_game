@@ -918,8 +918,8 @@ class CarnivalGame {
             }
         });
 
-        // Mouse run control
-        this.canvas.addEventListener('mousemove', (e) => {
+        // Mouse run control (listens on window to track cursor movements outside playing boundaries)
+        window.addEventListener('mousemove', (e) => {
             if (this.state !== 'playing' || this.emotion <= 0) return;
             const rect = this.canvas.getBoundingClientRect();
             const relativeX = e.clientX - rect.left;
@@ -936,7 +936,7 @@ class CarnivalGame {
             this.keepBasketInBounds();
         });
 
-        // Mobile swipe/drag control
+        // Mobile swipe/drag control (listens on window to track drag gestures outside container)
         const handleTouch = (e) => {
             this.sound.init();
             if (this.state !== 'playing' || this.emotion <= 0) return;
@@ -953,8 +953,8 @@ class CarnivalGame {
             }
         };
 
-        this.canvas.addEventListener('touchstart', handleTouch, { passive: true });
-        this.canvas.addEventListener('touchmove', handleTouch, { passive: true });
+        window.addEventListener('touchstart', handleTouch, { passive: true });
+        window.addEventListener('touchmove', handleTouch, { passive: true });
     }
 
     keepBasketInBounds() {
